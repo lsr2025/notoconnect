@@ -1,0 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #080d18;
+  --bg-card: #0f1628;
+  --bg-elevated: #162035;
+  --border: #1e2d4a;
+  --border-bright: #2a3f66;
+  --text-primary: #e8edf5;
+  --text-secondary: #7a8faa;
+  --text-muted: #3d5070;
+  --accent: #00e676;
+  --accent-dim: #00b35a;
+  --accent-glow: rgba(0, 230, 118, 0.12);
+  --warn: #ff9800;
+  --warn-glow: rgba(255, 152, 0, 0.12);
+  --danger: #ff3d57;
+  --danger-glow: rgba(255, 61, 87, 0.12);
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}

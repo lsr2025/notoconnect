@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh auth:*)",
+      "Bash(vercel whoami:*)",
+      "Read(//Users/administatror/Projects/**)",
+      "Bash(gh repo:*)",
+      "Bash(mkdir -p ~/Projects/notoconnect)",
+      "Bash(cp -r /Users/administatror/Downloads/notoconnect/. ~/Projects/notoconnect/)"
+    ]
+  }
+}
