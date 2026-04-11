@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { supabase, SiteRecord } from '@/lib/supabase'
+import { SiteRecord } from '@/lib/supabase'
+import { getSites } from '@/lib/store'
 import { MapPin, Plus, Radio, ChevronRight, Wifi, Zap } from 'lucide-react'
 
 interface Props {
@@ -14,12 +15,8 @@ export default function Dashboard({ onNewSite, onViewSites }: Props) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    async function fetchSites() {
-      const { data } = await supabase.from('sites').select('*').order('created_at', { ascending: false }).limit(20)
-      if (data) setSites(data)
-      setLoading(false)
-    }
-    fetchSites()
+    setSites(getSites())
+    setLoading(false)
   }, [])
 
   const underserved = sites.filter(s => s.connectivity_classification === 'UNDERSERVED').length

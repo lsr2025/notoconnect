@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { supabase, SiteRecord } from '@/lib/supabase'
-import { ArrowLeft, Plus, MapPin, Search } from 'lucide-react'
+import { SiteRecord } from '@/lib/supabase'
+import { getSites, downloadReport } from '@/lib/store'
+import { ArrowLeft, Plus, MapPin, Search, Download } from 'lucide-react'
 
 interface Props {
   onBack: () => void
@@ -16,12 +17,8 @@ export default function SitesList({ onBack, onNewSite }: Props) {
   const [search, setSearch] = useState('')
 
   useEffect(() => {
-    async function fetchSites() {
-      const { data } = await supabase.from('sites').select('*').order('created_at', { ascending: false })
-      if (data) setSites(data)
-      setLoading(false)
-    }
-    fetchSites()
+    setSites(getSites())
+    setLoading(false)
   }, [])
 
   const filtered = sites.filter(s => {
@@ -137,12 +134,25 @@ export default function SitesList({ onBack, onNewSite }: Props) {
                   <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '2px' }}>{site.area_name}</div>
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--text-muted)' }}>{site.municipality}</div>
                 </div>
-                <div style={{
-                  fontSize: '0.62rem', fontFamily: 'var(--font-mono)', letterSpacing: '0.07em',
-                  color, background: `${color}18`, padding: '4px 10px', borderRadius: '4px',
-                  border: `1px solid ${color}40`, whiteSpace: 'nowrap'
-                }}>
-                  {site.connectivity_classification.replace('_', '-')}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{
+                    fontSize: '0.62rem', fontFamily: 'var(--font-mono)', letterSpacing: '0.07em',
+                    color, background: `${color}18`, padding: '4px 10px', borderRadius: '4px',
+                    border: `1px solid ${color}40`, whiteSpace: 'nowrap'
+                  }}>
+                    {site.connectivity_classification.replace('_', '-')}
+                  </div>
+                  <button
+                    onClick={() => downloadReport(site)}
+                    title="Download report"
+                    style={{
+                      background: 'none', border: '1px solid var(--border)', borderRadius: '6px',
+                      padding: '4px 7px', cursor: 'pointer', color: 'var(--text-muted)',
+                      display: 'flex', alignItems: 'center'
+                    }}
+                  >
+                    <Download size={13} />
+                  </button>
                 </div>
               </div>
 

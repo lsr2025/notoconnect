@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { supabase, SiteRecord } from '@/lib/supabase'
+import { SiteRecord } from '@/lib/supabase'
+import { addSite, downloadReport } from '@/lib/store'
 import { classifyConnectivity, MUNICIPALITIES } from '@/lib/classify'
-import { ArrowLeft, ArrowRight, ExternalLink, AlertTriangle, CheckCircle, MapPin, Wifi, Signal, Users, ChevronDown } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ExternalLink, AlertTriangle, CheckCircle, MapPin, Wifi, Signal, Users, ChevronDown, Download } from 'lucide-react'
 
 type Step = 'site-info' | 'fibre' | 'mobile' | 'field-insight' | 'classification' | 'households' | 'confirm' | 'done'
 
@@ -30,6 +31,7 @@ interface Props {
 export default function NewSiteFlow({ onBack, onComplete }: Props) {
   const [step, setStep] = useState<Step>('site-info')
   const [saving, setSaving] = useState(false)
+  const [savedSite, setSavedSite] = useState<SiteRecord | null>(null)
   const [municipalitySearch, setMunicipalitySearch] = useState('')
   const [showMuniDropdown, setShowMuniDropdown] = useState(false)
   const [data, setData] = useState<FlowData>({
@@ -64,9 +66,9 @@ export default function NewSiteFlow({ onBack, onComplete }: Props) {
     else onBack()
   }
 
-  async function handleSubmit() {
+  function handleSubmit() {
     setSaving(true)
-    const record: SiteRecord = {
+    const saved = addSite({
       area_name: data.area_name,
       municipality: data.municipality,
       fibre_status: data.fibre_status!,
@@ -78,9 +80,8 @@ export default function NewSiteFlow({ onBack, onComplete }: Props) {
       saturated_justification: data.saturated_justification || undefined,
       proceed_despite_saturated: data.proceed_despite_saturated || undefined,
       status: 'ACTIVE',
-    }
-
-    await supabase.from('sites').insert([record])
+    })
+    setSavedSite(saved)
     setSaving(false)
     setStep('done')
   }
@@ -89,8 +90,8 @@ export default function NewSiteFlow({ onBack, onComplete }: Props) {
     m.toLowerCase().includes(municipalitySearch.toLowerCase())
   )
 
-  if (step === 'done') {
-    return <DoneScreen onComplete={onComplete} classification={classification!} areaName={data.area_name} />
+  if (step === 'done' && savedSite) {
+    return <DoneScreen onComplete={onComplete} site={savedSite} />
   }
 
   return (
@@ -619,7 +620,8 @@ function ConfirmStep({ data, classification }: { data: FlowData; classification:
   )
 }
 
-function DoneScreen({ onComplete, classification, areaName }: { onComplete: () => void; classification: string; areaName: string }) {
+function DoneScreen({ onComplete, site }: { onComplete: () => void; site: SiteRecord }) {
+  const classification = site.connectivity_classification
   const isGood = classification !== 'SATURATED'
   const color = isGood ? 'var(--accent)' : 'var(--warn)'
 
@@ -640,21 +642,39 @@ function DoneScreen({ onComplete, classification, areaName }: { onComplete: () =
       </div>
 
       <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--text-muted)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '12px' }}>
-        Site Added
+        Site Qualified
       </div>
       <h2 style={{ fontSize: '1.75rem', fontWeight: 800, marginBottom: '12px' }}>
-        {areaName} is in<br />
+        {site.area_name} is in<br />
         <span style={{ color }}>your pipeline.</span>
       </h2>
-      <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: 1.6, marginBottom: '40px', maxWidth: '280px' }}>
+      <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: 1.6, marginBottom: '32px', maxWidth: '280px' }}>
         {isGood
-          ? 'This site passed the pre-check. It is now available for stakeholder mapping and proposal generation.'
-          : 'This site was saved with a strategic justification. Flag it for review before proposal generation.'}
+          ? 'This site passed the pre-check. Download the report or view all qualified sites.'
+          : 'Saved with a strategic justification. Download the report and flag it for review.'}
       </p>
 
-      <button onClick={onComplete} className="btn-primary" style={{ maxWidth: '280px' }}>
-        View All Sites
-      </button>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', maxWidth: '280px' }}>
+        <button
+          onClick={() => downloadReport(site)}
+          className="btn-primary"
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+        >
+          <Download size={16} />
+          Download Site Report
+        </button>
+
+        <button
+          onClick={onComplete}
+          style={{
+            width: '100%', padding: '14px', borderRadius: '10px', border: '1px solid var(--border)',
+            background: 'var(--bg-card)', color: 'var(--text-secondary)', cursor: 'pointer',
+            fontSize: '0.9rem', fontWeight: 600, fontFamily: 'var(--font-display)'
+          }}
+        >
+          View All Sites
+        </button>
+      </div>
     </div>
   )
 }
